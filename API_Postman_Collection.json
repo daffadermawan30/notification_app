@@ -1,0 +1,335 @@
+{
+  "info": {
+    "_postman_id": "a7f3c8e1-4d2b-4c9a-9e12-8b7c6d5e4f3a",
+    "name": "Notification API — Materi 8",
+    "description": "Collection Postman sesuai Langkah 6.1 & 6.2 modul KB1185 Aplikasi Mobile.\n\nSetelah Import:\n1. Klik nama collection -> tab Variables.\n2. Isi `api_key` sama dengan `ADMIN_API_KEY` di file `.env`.\n3. Klik Save.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:5000",
+      "type": "string"
+    },
+    {
+      "key": "api_key",
+      "value": "ganti-dengan-kunci-rahasia-admin",
+      "type": "string"
+    },
+    {
+      "key": "firebase_id_token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "GET /api/health",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/health",
+          "host": ["{{base_url}}"],
+          "path": ["api", "health"]
+        },
+        "description": "Cek server hidup (tanpa autentikasi). Untuk uji 405 (Langkah 6.3j), ubah method ke DELETE."
+      }
+    },
+    {
+      "name": "GET /api/stats",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{api_key}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/stats",
+          "host": ["{{base_url}}"],
+          "path": ["api", "stats"]
+        },
+        "description": "Ringkasan jumlah data (Langkah 6.3b)."
+      }
+    },
+    {
+      "name": "GET /api/users",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{api_key}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/users",
+          "host": ["{{base_url}}"],
+          "path": ["api", "users"],
+          "query": [
+            {
+              "key": "search",
+              "value": "budi",
+              "disabled": true
+            },
+            {
+              "key": "prodi",
+              "value": "Sistem Informasi",
+              "disabled": true
+            },
+            {
+              "key": "role",
+              "value": "mahasiswa",
+              "disabled": true
+            },
+            {
+              "key": "angkatan",
+              "value": "2023",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "Daftar user. Matikan X-API-Key untuk uji 401 (6.3a), atau aktifkan param prodi untuk uji filter (6.3c)."
+      }
+    },
+    {
+      "name": "GET /api/users/<id>",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{api_key}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/users/1",
+          "host": ["{{base_url}}"],
+          "path": ["api", "users", "1"]
+        },
+        "description": "Detail user + device + statistik. Ganti 1 menjadi 99 untuk uji 404 (Langkah 6.3d)."
+      }
+    },
+    {
+      "name": "PUT /api/users/<id>",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{api_key}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"phone\": \"0812 3456 7890\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/users/1",
+          "host": ["{{base_url}}"],
+          "path": ["api", "users", "1"]
+        },
+        "description": "Ubah data user (termasuk role & is_active). Uji 422 (6.3e): {\"nim\": \"x\", \"angkatan\": \"abc\"} | Uji 409 (6.3f): {\"nim\": \"2301002\"} | Uji 200 (6.3g): {\"phone\": \"0812 3456 7890\"}."
+      }
+    },
+    {
+      "name": "DELETE /api/users/<id>",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{api_key}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/users/1",
+          "host": ["{{base_url}}"],
+          "path": ["api", "users", "1"]
+        },
+        "description": "Hapus user."
+      }
+    },
+    {
+      "name": "GET /api/prodi",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{api_key}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/prodi",
+          "host": ["{{base_url}}"],
+          "path": ["api", "prodi"]
+        },
+        "description": "Daftar prodi (untuk dropdown)."
+      }
+    },
+    {
+      "name": "GET /api/devices",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{api_key}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/devices",
+          "host": ["{{base_url}}"],
+          "path": ["api", "devices"]
+        },
+        "description": "Daftar device + pemiliknya."
+      }
+    },
+    {
+      "name": "DELETE /api/devices/<id>",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{api_key}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/devices/1",
+          "host": ["{{base_url}}"],
+          "path": ["api", "devices", "1"]
+        },
+        "description": "Hapus device."
+      }
+    },
+    {
+      "name": "GET /api/notifications",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{api_key}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/notifications",
+          "host": ["{{base_url}}"],
+          "path": ["api", "notifications"]
+        },
+        "description": "Riwayat notifikasi + jumlah sudah dibaca."
+      }
+    },
+    {
+      "name": "GET /api/notifications/<id>",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{api_key}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/notifications/1",
+          "host": ["{{base_url}}"],
+          "path": ["api", "notifications", "1"]
+        },
+        "description": "Detail + daftar penerima & status baca (Langkah 6.3i)."
+      }
+    },
+    {
+      "name": "POST /api/notifications",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{api_key}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"target_type\": \"user\",\n  \"user_id\": 2,\n  \"title\": \"Tes\",\n  \"body\": \"Isi\",\n  \"data\": {\n    \"k\": \"v\"\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/notifications",
+          "host": ["{{base_url}}"],
+          "path": ["api", "notifications"]
+        },
+        "description": "Kirim notifikasi (FCM) + simpan ke database (Langkah 6.3h)."
+      }
+    }
+  ]
+}
