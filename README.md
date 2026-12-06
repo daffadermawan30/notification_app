@@ -1,6 +1,15 @@
 # Notification API + Web Admin (Python Flask + MySQL)
 
 Backend untuk **Materi 8 (API Fundamental)** dan **Materi 9 (Flutter + API)**.
+
+## Identitas Mahasiswa
+
+- **Nama:** Daffa Dermawan
+- **Kelas:** TI24SE2
+- **NIM:** 1124160177
+- **Program Studi:** Teknik Informatika
+- **Perguruan Tinggi:** Global Institute
+
 Satu aplikasi Flask yang melayani dua client:
 
 ```
@@ -10,6 +19,17 @@ Satu aplikasi Flask yang melayani dua client:
                                                   ▲       └─► FCM ──► HP
  Aplikasi Flutter ──http + Bearer Firebase ID token┘
 ```
+
+## Screenshot
+
+### 1. Web Admin (Kirim Notifikasi ke User)
+<img src="screenshots/web-admin.jpg" alt="Web Admin Kirim Notifikasi" width="640" />
+
+### 2. Request & Response Pengiriman Notifikasi
+<img src="screenshots/response-kirim-notifikasi.png" alt="Request dan Response Pengiriman Notifikasi" width="640" />
+
+### 3. Tersambung & Notifikasi Diterima di Aplikasi HP
+<img src="screenshots/terhubung-app-hp.jpg" alt="Tersambung dengan Aplikasi di HP" width="260" />
 
 ## Struktur
 
