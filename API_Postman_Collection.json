@@ -1,167 +1,162 @@
 {
   "info": {
-    "_postman_id": "a7f3c8e1-4d2b-4c9a-9e12-8b7c6d5e4f3b",
-    "name": "Pertemuan_10",
-    "description": "Mencoba API Publik (JSONPlaceholder) dengan Postman.",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    "_postman_id": "412ee73f-9390-46f7-b00c-d016c10932db",
+    "name": "New Collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "44003864"
   },
   "item": [
     {
-      "name": "Get All Post",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "https://jsonplaceholder.typicode.com/posts",
-          "protocol": "https",
-          "host": [
-            "jsonplaceholder",
-            "typicode",
-            "com"
-          ],
-          "path": [
-            "posts"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "GET Post by ID",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "https://jsonplaceholder.typicode.com/posts/1",
-          "protocol": "https",
-          "host": [
-            "jsonplaceholder",
-            "typicode",
-            "com"
-          ],
-          "path": [
-            "posts",
-            "1"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "GET Filter User",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "https://jsonplaceholder.typicode.com/posts?userId=1",
-          "protocol": "https",
-          "host": [
-            "jsonplaceholder",
-            "typicode",
-            "com"
-          ],
-          "path": [
-            "posts"
-          ],
-          "query": [
-            {
-              "key": "userId",
-              "value": "1"
+      "name": "Pertemuan 8",
+      "item": [
+        {
+          "name": "GET Daftar Data",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://jsonplaceholder.typicode.com/posts",
+              "protocol": "https",
+              "host": [
+                "jsonplaceholder",
+                "typicode",
+                "com"
+              ],
+              "path": [
+                "posts"
+              ]
             }
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "POST Create Post",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"title\": \"Pertemuan 10 - Belajar REST API\",\n  \"body\": \"Latihan mengirim berbagai tipe data JSON lewat POST request di Postman\",\n  \"userId\": 1,\n  \"mahasiswa\": {\n    \"nama\": \"Daffa Dermawan\",\n    \"nim\": \"1124160177\",\n    \"prodi\": \"Teknik Informatika\"\n  },\n  \"materi\": [\n    \"REST API\",\n    \"HTTP POST\",\n    \"JSON Parsing\"\n  ]\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
+          },
+          "response": []
         },
-        "url": {
-          "raw": "https://jsonplaceholder.typicode.com/posts",
-          "protocol": "https",
-          "host": [
-            "jsonplaceholder",
-            "typicode",
-            "com"
-          ],
-          "path": [
-            "posts"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "PUT Update Post",
-      "request": {
-        "method": "PUT",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"id\": 1,\n  \"title\": \"Pertemuan 10 - Update Data REST API\",\n  \"body\": \"Memperbarui isi post menggunakan metode HTTP PUT di Postman.\",\n  \"userId\": 1\n}",
-          "options": {
-            "raw": {
-              "language": "json"
+        {
+          "name": "GET Satu Data (Path Parameter)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://jsonplaceholder.typicode.com/posts/1",
+              "protocol": "https",
+              "host": [
+                "jsonplaceholder",
+                "typicode",
+                "com"
+              ],
+              "path": [
+                "posts",
+                "1"
+              ]
             }
-          }
+          },
+          "response": []
         },
-        "url": {
-          "raw": "https://jsonplaceholder.typicode.com/posts/1",
-          "protocol": "https",
-          "host": [
-            "jsonplaceholder",
-            "typicode",
-            "com"
-          ],
-          "path": [
-            "posts",
-            "1"
-          ]
+        {
+          "name": "GET dengan Filter (Query Parameter)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://jsonplaceholder.typicode.com/posts?userId=1",
+              "protocol": "https",
+              "host": [
+                "jsonplaceholder",
+                "typicode",
+                "com"
+              ],
+              "path": [
+                "posts"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST Membuat Data",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"title\": \"Belajar API\",\r\n    \"body\": \"Hari ini kita belajar REST API\",\r\n    \"userId\": 1\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://jsonplaceholder.typicode.com/posts",
+              "protocol": "https",
+              "host": [
+                "jsonplaceholder",
+                "typicode",
+                "com"
+              ],
+              "path": [
+                "posts"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT Mengubah Data",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"id\": 1,\r\n    \"title\": \"Judul baru\",\r\n    \"body\": \"Hari ini kita belajar REST API (updated)\",\r\n    \"userId\": 1\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://jsonplaceholder.typicode.com/posts/1",
+              "protocol": "https",
+              "host": [
+                "jsonplaceholder",
+                "typicode",
+                "com"
+              ],
+              "path": [
+                "posts",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE Menghapus Data",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "https://jsonplaceholder.typicode.com/posts/1",
+              "protocol": "https",
+              "host": [
+                "jsonplaceholder",
+                "typicode",
+                "com"
+              ],
+              "path": [
+                "posts",
+                "1"
+              ]
+            }
+          },
+          "response": []
         }
-      },
-      "response": []
-    },
-    {
-      "name": "DELETE Post",
-      "request": {
-        "method": "DELETE",
-        "header": [],
-        "url": {
-          "raw": "https://jsonplaceholder.typicode.com/posts/1",
-          "protocol": "https",
-          "host": [
-            "jsonplaceholder",
-            "typicode",
-            "com"
-          ],
-          "path": [
-            "posts",
-            "1"
-          ]
-        }
-      },
-      "response": []
+      ]
     }
   ]
 }
