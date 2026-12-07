@@ -6,8 +6,9 @@ Semua endpoint di sini wajib header:  X-API-Key: <ADMIN_API_KEY dari .env>
 |--------|-----------------------------|---------------------------------------------|
 | GET    | /api/stats                  | ringkasan jumlah data                       |
 | GET    | /api/users                  | daftar user (?search=&prodi=&role=&angkatan=)|
-| GET    | /api/users/<id>             | detail user + device + statistik            |
-| PUT    | /api/users/<id>             | ubah data user (termasuk role & is_active)  |
+| GET    | /api/users/<id>               | detail user + device + statistik            |
+| GET    | /api/users/<id>/notifications | daftar notifikasi user + status baca        |
+| PUT    | /api/users/<id>               | ubah data user (termasuk role & is_active)  |
 | DELETE | /api/users/<id>             | hapus user                                  |
 | GET    | /api/prodi                  | daftar prodi yang ada (untuk dropdown)      |
 | GET    | /api/devices                | daftar device + pemiliknya                  |
@@ -96,6 +97,21 @@ def get_user(user_id):
         (user_id,),
     )
     return ok(user)
+
+
+@bp.get("/users/<int:user_id>/notifications")
+def user_notifications(user_id):
+    """Daftar notifikasi yang diterima seorang user beserta status bacanya."""
+    if query_one("SELECT id FROM users WHERE id = %s", (user_id,)) is None:
+        return error("User tidak ditemukan", 404)
+    rows = query_all(
+        "SELECT n.id, n.title, n.body, n.image_url, n.data, n.target_type, n.target, "
+        "n.created_at, r.is_read, r.read_at "
+        "FROM notification_recipients r JOIN notifications n ON n.id = r.notification_id "
+        "WHERE r.user_id = %s ORDER BY n.created_at DESC, n.id DESC",
+        (user_id,),
+    )
+    return ok([clean_notification(r) for r in rows], total=len(rows))
 
 
 @bp.put("/users/<int:user_id>")
