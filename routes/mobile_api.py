@@ -15,15 +15,23 @@ dan hanya bisa mengakses data MILIK user yang login ("me").
 | PATCH  | /api/me/notifications/<id>/read        | tandai satu notifikasi dibaca   |
 | PATCH  | /api/me/notifications/read-all         | tandai semua dibaca             |
 """
+import time
+from pathlib import Path
+
 from flask import Blueprint, g, request
 from pymysql.err import IntegrityError
 
 from auth import require_firebase_user
+from config import BASE_DIR
 from db import execute, query_all, query_one
 from responses import error, ok
 from routes.helpers import USER_FIELDS, build_update, clean_notification, clean_user, validate_profile
 
 bp = Blueprint("mobile_api", __name__, url_prefix="/api/me")
+
+AVATAR_DIR = BASE_DIR / "uploads" / "avatars"
+ALLOWED_AVATAR_EXTS = {".jpg", ".jpeg", ".png", ".webp"}
+MAX_AVATAR_BYTES = 5 * 1024 * 1024  # 5 MB
 
 
 def _me() -> dict:
@@ -96,6 +104,67 @@ def update_profile():
     return ok(_me(), "Profil diperbarui")
 
 
+def _remove_local_avatar(photo_url: str | None) -> None:
+    """Hapus file avatar lokal lama milik user jika tersimpan di /uploads/avatars/."""
+    if not photo_url or not photo_url.startswith("/uploads/avatars/"):
+        return
+    filename = Path(photo_url).name
+    target = AVATAR_DIR / filename
+    try:
+        if target.is_file():
+            target.unlink()
+    except OSError:
+        pass
+
+
+@bp.post("/avatar")
+@require_firebase_user
+def upload_avatar():
+    """[Smart Campus] Upload foto profil (multipart/form-data, field 'file').
+    Menyimpan path relatif `/uploads/avatars/...` agar tetap valid walau URL ngrok berubah."""
+    if g.user is None:
+        return _need_login_first()
+    file = request.files.get("file")
+    if file is None or not file.filename:
+        return error("File gambar wajib dipilih (field 'file')", 422, {"file": "wajib diisi"})
+
+    ext = Path(file.filename).suffix.lower()
+    if ext not in ALLOWED_AVATAR_EXTS:
+        return error(
+            "Format gambar harus JPG, PNG, atau WEBP",
+            422,
+            {"file": "Format hanya jpg, jpeg, png, webp"},
+        )
+
+    raw = file.read(MAX_AVATAR_BYTES + 1)
+    if len(raw) == 0:
+        return error("File gambar kosong", 422, {"file": "File kosong"})
+    if len(raw) > MAX_AVATAR_BYTES:
+        return error("Ukuran gambar maksimal 5 MB", 422, {"file": "Maksimal 5 MB"})
+
+    AVATAR_DIR.mkdir(parents=True, exist_ok=True)
+    filename = f"user_{g.user['id']}_{int(time.time())}{ext}"
+    (AVATAR_DIR / filename).write_bytes(raw)
+
+    old_url = g.user.get("photo_url")
+    new_url = f"/uploads/avatars/{filename}"
+    execute("UPDATE users SET photo_url = %s WHERE id = %s", (new_url, g.user["id"]))
+    _remove_local_avatar(old_url)
+    return ok(_me(), "Foto profil diperbarui")
+
+
+@bp.delete("/avatar")
+@require_firebase_user
+def delete_avatar():
+    """[Smart Campus] Hapus foto profil kustom dan kembali ke avatar inisial."""
+    if g.user is None:
+        return _need_login_first()
+    old_url = g.user.get("photo_url")
+    execute("UPDATE users SET photo_url = NULL WHERE id = %s", (g.user["id"],))
+    _remove_local_avatar(old_url)
+    return ok(_me(), "Foto profil dihapus")
+
+
 # ---------------------------------------------------------------- DEVICE
 @bp.post("/devices")
 @require_firebase_user
@@ -139,7 +208,8 @@ def unregister_device(fcm_token):
 @require_firebase_user
 def my_notifications():
     """Query parameter (opsional):
-    ?unread=1   → hanya yang belum dibaca
+    ?unread=1        → hanya yang belum dibaca
+    ?category=tugas  → filter kategori di JSON data.kategori
     ?limit=20&offset=0 → pagination
     """
     if g.user is None:
@@ -147,20 +217,37 @@ def my_notifications():
     limit = min(request.args.get("limit", 20, type=int), 100)
     offset = max(request.args.get("offset", 0, type=int), 0)
     only_unread = request.args.get("unread") in ("1", "true")
+    category = request.args.get("category", "").strip().lower()
 
-    where = "r.user_id = %s" + (" AND r.is_read = 0" if only_unread else "")
+    where_parts = ["r.user_id = %s"]
+    params: list = [g.user["id"]]
+    if only_unread:
+        where_parts.append("r.is_read = 0")
+    if category:
+        where_parts.append("LOWER(JSON_UNQUOTE(JSON_EXTRACT(n.data, '$.kategori'))) = %s")
+        params.append(category)
+
+    where = " AND ".join(where_parts)
     rows = query_all(
         "SELECT n.id, n.title, n.body, n.image_url, n.data, n.target_type, n.created_at, "
+        "n.is_pinned, COALESCE(u.name, u.email) AS sender_name, "
         "r.is_read, r.read_at "
-        "FROM notification_recipients r JOIN notifications n ON n.id = r.notification_id "
-        f"WHERE {where} ORDER BY n.created_at DESC, n.id DESC LIMIT %s OFFSET %s",
-        (g.user["id"], limit, offset),
+        "FROM notification_recipients r "
+        "JOIN notifications n ON n.id = r.notification_id "
+        "LEFT JOIN users u ON u.id = n.created_by "
+        f"WHERE {where} ORDER BY n.is_pinned DESC, n.created_at DESC, n.id DESC LIMIT %s OFFSET %s",
+        (*params, limit, offset),
     )
     unread = query_one(
         "SELECT COUNT(*) AS total FROM notification_recipients WHERE user_id = %s AND is_read = 0",
         (g.user["id"],),
     )["total"]
-    return ok([clean_notification(r) for r in rows], unread_count=unread)
+    items = []
+    for r in rows:
+        item = clean_notification(r)
+        item["is_pinned"] = bool(r.get("is_pinned"))
+        items.append(item)
+    return ok(items, unread_count=unread)
 
 
 @bp.patch("/notifications/<int:notification_id>/read")

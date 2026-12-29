@@ -5,9 +5,11 @@ Satu aplikasi Flask yang melayani DUA client:
   • Web Admin (browser)  → halaman  /, /users, /devices, /history
                            data via /api/...    (header X-API-Key)
   • Aplikasi Flutter     → data via /api/me/... (header Authorization: Bearer <Firebase ID Token>)
+                           termasuk chat: /api/me/chats/... ([Materi 10])
 
 Persiapan:
-  1. Jalankan MySQL (Laragon) lalu import schema.sql (dan seed.sql jika mau data contoh)
+  1. Jalankan MySQL (Laragon) lalu import schema.sql (dan seed.sql jika mau data contoh),
+     lalu schema_chat.sql untuk fitur chat (Materi 10)
   2. Salin .env.example menjadi .env, isi ADMIN_API_KEY
   3. pip install -r requirements.txt
 Jalankan:
@@ -18,15 +20,15 @@ import socket
 from datetime import date, datetime
 from decimal import Decimal
 
-from flask import Flask, request
+from flask import Flask, request, send_from_directory
 from flask.json.provider import DefaultJSONProvider
 from pymysql.err import OperationalError
 from werkzeug.exceptions import HTTPException
 
-from config import Config
+from config import BASE_DIR, Config
 from db import close_db
 from responses import error, ok
-from routes import admin_api, mobile_api, web
+from routes import admin_api, campus_api, chat_api, mobile_api, web
 
 
 class JSONProvider(DefaultJSONProvider):
@@ -47,8 +49,16 @@ app.json.ensure_ascii = False
 app.teardown_appcontext(close_db)
 
 app.register_blueprint(mobile_api.bp)
+app.register_blueprint(chat_api.bp)    # [Materi 10] chat & grup chat
+app.register_blueprint(campus_api.bp)  # [Smart Campus] pengumuman dosen & pin
 app.register_blueprint(admin_api.bp)
 app.register_blueprint(web.bp)
+
+
+@app.get("/uploads/<path:filename>")
+def serve_upload(filename):
+    """Melayani file avatar/lampiran yang diunggah user."""
+    return send_from_directory(BASE_DIR / "uploads", filename)
 
 
 @app.get("/api/health")
